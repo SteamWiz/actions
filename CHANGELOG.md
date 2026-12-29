@@ -7,6 +7,15 @@ Releases are tagged as `v{major}.{minor}.{patch}` on the `main` branch.
 
 <!-- releases will be appended below by the maintainer -->
 
+## Unreleased
+
+### Changed
+
+- Versioning: callers pin an exact release (`@v1.1.0`), and Dependabot proposes
+  new releases in each caller. Release tags are never moved. `v1` is frozen at
+  `v1.1.0` and deprecated, and will be deleted once no caller uses it. README and
+  SPEC examples now use `@v1.1.0`. No workflow changes.
+
 ## v1.1.0 - 2026-12-28
 
 First tagged `v1.x.y` release. `v1` moves here from `3e51b48` (PR #7, the

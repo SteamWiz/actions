@@ -40,7 +40,7 @@ concurrency:
 
 jobs:
   python:
-    uses: steamwiz/actions/.github/workflows/python-ci.yml@v1
+    uses: steamwiz/actions/.github/workflows/python-ci.yml@v1.1.0
     with:
       python-version: '3.13'
       source-dir: mypackage
@@ -71,7 +71,7 @@ concurrency:
 
 jobs:
   test:
-    uses: steamwiz/actions/.github/workflows/python-ci.yml@v1
+    uses: steamwiz/actions/.github/workflows/python-ci.yml@v1.1.0
     permissions:
       contents: read
       checks: write
@@ -82,7 +82,7 @@ jobs:
 
   release:
     needs: test
-    uses: steamwiz/actions/.github/workflows/python-release.yml@v1
+    uses: steamwiz/actions/.github/workflows/python-release.yml@v1.1.0
     permissions:
       contents: write
       issues: write
@@ -247,7 +247,7 @@ on:
 
 jobs:
   python:
-    uses: steamwiz/actions/.github/workflows/python-pipeline.yml@v1
+    uses: steamwiz/actions/.github/workflows/python-pipeline.yml@v1.1.0
     secrets: inherit
 ```
 
@@ -270,7 +270,7 @@ on:
 
 jobs:
   python:
-    uses: steamwiz/actions/.github/workflows/python-pipeline.yml@v1
+    uses: steamwiz/actions/.github/workflows/python-pipeline.yml@v1.1.0
     with:
       python-version: '3.13'
       coverage-min: 96
@@ -285,12 +285,12 @@ jobs:
     secrets: inherit
 
   build-docs:
-    uses: steamwiz/actions/.github/workflows/mdbook-build.yml@v1
+    uses: steamwiz/actions/.github/workflows/mdbook-build.yml@v1.1.0
 
   deploy-docs:
     needs: [python, build-docs]
     if: github.ref == 'refs/heads/main'
-    uses: steamwiz/actions/.github/workflows/cloudflare-deploy.yml@v1
+    uses: steamwiz/actions/.github/workflows/cloudflare-deploy.yml@v1.1.0
     with:
       cloudflare-project-name: my-project
     secrets: inherit
@@ -344,7 +344,7 @@ Builds an mdBook site and uploads it as an artifact.
 
 ```yaml
 build-docs:
-  uses: steamwiz/actions/.github/workflows/mdbook-build.yml@v1
+  uses: steamwiz/actions/.github/workflows/mdbook-build.yml@v1.1.0
 ```
 
 ---
@@ -384,7 +384,7 @@ artifact keeps the site in a subfolder, upload that subfolder instead.
 deploy-docs:
   needs: build-docs
   if: github.ref == 'refs/heads/main'
-  uses: steamwiz/actions/.github/workflows/cloudflare-deploy.yml@v1
+  uses: steamwiz/actions/.github/workflows/cloudflare-deploy.yml@v1.1.0
   with:
     cloudflare-project-name: my-project
   secrets: inherit
@@ -420,12 +420,29 @@ Create a GitHub Environment named `pypi` in the project repo settings.
 
 | Ref | Meaning |
 |---|---|
-| `@v1` | Floating major-version tag; always the latest `v1.x.y` |
-| `@v1.2.3` | Pinned exact release |
+| `@v1.2.3` | An exact release. Callers use this. |
 | `@main` | HEAD; for testing only |
+| `@v1` | **Deprecated.** Frozen at `v1.1.0` and never moved again; to be deleted once no caller uses it. |
 
-Pin callers to `@v1` for automatic non-breaking updates. Major version increments
-only on breaking changes to workflow inputs or job structure.
+Release tags are never moved or reused. To pick up a new release, a caller
+merges the PR that Dependabot opens, after its own checks pass on it. The
+caller needs this `.github/dependabot.yml`:
+
+```yaml
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+```
+
+The major version changes only
+for breaking changes to workflow inputs or job structure. Pin all of a
+repo's `steamwiz/actions` calls to the same release.
 
 ## Action Pinning
 

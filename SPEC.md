@@ -45,14 +45,16 @@ can reference it without PAT configuration.
 
 ## 3. Versioning
 
-The repository uses **semantic version tags** (`v1`, `v1.2`, `v1.2.3`) on the
-`main` branch. Callers pin to a major version tag (e.g. `@v1`) which is a moving
-tag that always points to the latest `v1.x.y` release. This mirrors the convention
-used by first-party GitHub Actions.
+The repository uses **semantic version tags** (`v1.2.3`) on the `main`
+branch. A release tag is created once and is never moved or reused. Callers pin
+an exact release (e.g. `@v1.1.0`), and Dependabot (`github-actions` ecosystem)
+opens a PR in each caller when a newer release is tagged. Each caller picks up
+a release only after its own checks pass on that PR.
 
-- `@v1` — floating major-version tag (updated on each `v1.x.y` release)  
-- `@v1.2.3` — pinned exact release  
-- `@main` — HEAD; use only for testing
+- `@v1.2.3` — exact release; what callers use  
+- `@main` — HEAD; use only for testing  
+- `@v1` — deprecated floating tag, frozen at `v1.1.0` (2026-12-28) and never
+  moved again; deleted once no caller uses it
 
 Breaking changes in the reusable workflow inputs or job structure increment the
 major version.
@@ -312,7 +314,7 @@ on:
 jobs:
 
   python:
-    uses: steamwiz/actions/.github/workflows/python-pipeline.yml@v1
+    uses: steamwiz/actions/.github/workflows/python-pipeline.yml@v1.1.0
     with:
       python-version: '3.13'
       coverage-min: 96
@@ -326,12 +328,12 @@ jobs:
     secrets: inherit
 
   build-docs:
-    uses: steamwiz/actions/.github/workflows/mdbook-build.yml@v1
+    uses: steamwiz/actions/.github/workflows/mdbook-build.yml@v1.1.0
 
   deploy-docs:
     needs: [python, build-docs]
     if: github.ref == 'refs/heads/main'
-    uses: steamwiz/actions/.github/workflows/cloudflare-deploy.yml@v1
+    uses: steamwiz/actions/.github/workflows/cloudflare-deploy.yml@v1.1.0
     with:
       cloudflare-project-name: steamwiz-busy
     secrets: inherit
@@ -734,9 +736,10 @@ When the `steamwiz/actions` repository is created:
    ```
    Dependabot will open PRs when new versions of pinned actions or pip packages
    (Poetry, PSR) are released.
-7. Create an initial git tag `v0.1.0` and the floating tag `v0` once the first
-   working version is validated.
-8. Update the floating tag `v1` after the first stable release.
+7. Create an initial git tag `v0.1.0` once the first working version is
+   validated.
+8. Tag each release `vX.Y.Z` on its `main` commit. Never move or reuse a tag,
+   and don't create floating tags (`v1`, `v1.2`).
 
 The `steamwiz/actions` repo itself uses a minimal self-hosted pipeline (or manual
 process) for its own releases; it does not call itself recursively.
