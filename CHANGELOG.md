@@ -7,7 +7,11 @@ Releases are tagged as `v{major}.{minor}.{patch}` on the `main` branch.
 
 <!-- releases will be appended below by the maintainer -->
 
-## Unreleased
+## v1.1.0 - 2026-12-28
+
+First tagged `v1.x.y` release. `v1` moves here from `3e51b48` (PR #7, the
+CI split), which had no `v1.x.y` tag of its own (SteamWiz/actions#10). To
+undo the move, point `v1` back at `3e51b48`.
 
 ### Changed
 
